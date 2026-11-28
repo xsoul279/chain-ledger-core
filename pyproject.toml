@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chainledger"
+version = "0.3.0"
+description = "A peer-to-peer blockchain transaction ledger"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "pydantic-settings>=2.5,<3",
+  "grpcio>=1.85.4,<2",
+  "protobuf>=7.35.1,<8",
+]
+
+[project.optional-dependencies]
+proto = ["grpcio-tools==1.85.4"]
+dev = [
+  "grpcio-tools==1.85.4",
+  "httpx>=0.27,<1",
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.24,<2",
+  "ruff>=0.9,<1",
+  "build>=1,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "integration: in-process service and persistence tests",
+  "network: opens a local TCP listener",
+  "e2e: requires a running multi-node Docker network",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+exclude = ["src/chainledger/network/generated/*_pb2*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
