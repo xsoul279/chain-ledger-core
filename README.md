@@ -23,3 +23,14 @@ The node API is available at http://localhost:8000/docs.
 GET /status reports its selected chain tip. POST /transactions accepts a transfer
 between named simulated accounts, and POST /mining/mine confirms pending transfers
 in a proof-of-work block.
+
+## Run five nodes
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Each node owns a persistent volume. APIs use ports 8001 through 8005. Stop another
+local ChainLedger deployment before starting these containers because the host
+ports are shared. The Compose project name is chainledger-core.
