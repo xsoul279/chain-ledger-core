@@ -1,0 +1,39 @@
+syntax = "proto3";
+package chainledger.v1;
+
+service PeerService {
+  rpc Ping(PingRequest) returns (PingResponse);
+  rpc GetPeers(PeersRequest) returns (PeersResponse);
+  rpc GetBlocks(BlocksRequest) returns (BlocksResponse);
+  rpc GetMempool(MempoolRequest) returns (MempoolResponse);
+  rpc SubmitTransaction(TransactionMessage) returns (Ack);
+  rpc SubmitBlock(BlockMessage) returns (Ack);
+}
+
+message PingRequest { string chain_id = 1; string genesis_hash = 2; }
+message PingResponse {
+  string node_id = 1;
+  string chain_id = 2;
+  uint64 height = 3;
+  string tip_hash = 4;
+  string advertised_address = 5;
+  string genesis_hash = 6;
+}
+message PeersRequest {
+  string chain_id = 1;
+  string genesis_hash = 2;
+  string advertised_address = 3;
+}
+message PeersResponse { repeated string addresses = 1; }
+message BlocksRequest {
+  string chain_id = 1;
+  uint64 start_height = 2;
+  uint32 limit = 3;
+  string genesis_hash = 4;
+}
+message BlocksResponse { repeated bytes block_json = 1; }
+message MempoolRequest { string chain_id = 1; string genesis_hash = 2; }
+message MempoolResponse { repeated bytes transaction_json = 1; }
+message TransactionMessage { bytes transaction_json = 1; string origin_address = 2; }
+message BlockMessage { bytes block_json = 1; string origin_address = 2; }
+message Ack { string id = 1; bool accepted = 2; string reason = 3; }
