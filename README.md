@@ -34,3 +34,10 @@ docker compose ps
 Each node owns a persistent volume. APIs use ports 8001 through 8005. Stop another
 local ChainLedger deployment before starting these containers because the host
 ports are shared. The Compose project name is chainledger-core.
+
+## Submit transfers and check recovery
+
+```bash
+python scripts/submit_transaction.py --node http://localhost:8002 --amount 25
+python scripts/check_network.py --recovery node5
+```
