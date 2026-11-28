@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from chainledger.consensus.pow import mine_header, valid_proof
 from chainledger.core.genesis import genesis_block
 from chainledger.core.models import Transaction, transaction_hash
 
@@ -45,3 +46,12 @@ def test_transaction_list_hash_commits_to_order_and_contents(make_transfer):
     first, second = make_transfer(), make_transfer(nonce=1)
     assert transaction_hash([first, second]) != transaction_hash([second, first])
     assert transaction_hash([first]) != transaction_hash([make_transfer(amount=11)])
+
+
+def test_proof_of_work_checks_fixed_network_difficulty():
+    header = genesis_block("test", 1).header.model_copy(update={"height": 1})
+    mined = mine_header(header, max_attempts=10_000)
+    assert mined is not None
+    assert valid_proof(mined, 1)
+    assert not valid_proof(mined, 2)
+    assert mine_header(header, max_attempts=0) is None
