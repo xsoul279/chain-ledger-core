@@ -1,8 +1,52 @@
 # ChainLedger Core
 
-A peer-to-peer transaction ledger for simulated named accounts.
+A peer-to-peer transaction ledger with five independent nodes.
 
-## Development
+| Requirement | Implementation |
+| --- | --- |
+| Peer discovery | Bootstrap hints, peer-list exchange, periodic pings |
+| Ledger replication | Each node stores and validates the complete chain in SQLite |
+| Transaction/block propagation | Gossip relays accepted transfers and mined blocks |
+| Basic consensus | Fixed-difficulty proof of work; longer valid chains win |
+| Node failure/recovery | Remaining nodes continue; restarted nodes fetch and validate missing history |
+
+Transfers use named simulated accounts. Alice and Bob start with 1,000,000 units
+each. Account nonces and available-balance checks reject conflicting or excessive
+spends. Caller authentication is outside this version's scope.
+
+## Start five nodes
+
+Requires Docker Engine and Docker Compose v2.
+
+```bash
+docker compose up --build -d
+python scripts/check_network.py --recovery node5
+```
+
+The check verifies discovery, submits a transfer, compares the replicated block and
+account state, stops node5, confirms another transfer on the remaining nodes, and
+restarts node5 to verify catch-up. It prints PASS for each requirement.
+
+| Node | REST API | Host gRPC port |
+| --- | --- | --- |
+| node1 | http://localhost:8001 | 50051 |
+| node2 | http://localhost:8002 | 50052 |
+| node3 | http://localhost:8003 | 50053 |
+| node4 | http://localhost:8004 | 50054 |
+| node5 | http://localhost:8005 | 50055 |
+
+```bash
+python scripts/submit_transaction.py --node http://localhost:8002 --amount 25
+curl http://localhost:8001/status
+curl http://localhost:8003/accounts/bob
+docker compose logs -f node1
+docker compose down
+```
+
+Containers mine automatically. Each has its own persistent volume. Stopping a
+container preserves its data; docker compose down also preserves volumes.
+
+## Run a single node
 
 Requires Python 3.10 or later.
 
@@ -10,34 +54,92 @@ Requires Python 3.10 or later.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
-```
-
-## Run a node
-
-```bash
 python scripts/generate_proto.py
+cp -n .env.example .env
 python -m chainledger
 ```
 
-The node API is available at http://localhost:8000/docs.
-GET /status reports its selected chain tip. POST /transactions accepts a transfer
-between named simulated accounts, and POST /mining/mine confirms pending transfers
-in a proof-of-work block.
-
-## Run five nodes
+Open http://localhost:8000/docs for the REST API. In another terminal:
 
 ```bash
-docker compose up --build -d
-docker compose ps
+python scripts/submit_transaction.py --node http://localhost:8000 --amount 25
+curl -X POST http://localhost:8000/mining/mine
+curl http://localhost:8000/accounts/bob
 ```
 
-Each node owns a persistent volume. APIs use ports 8001 through 8005. Stop another
-local ChainLedger deployment before starting these containers because the host
-ports are shared. The Compose project name is chainledger-core.
+A local node mines on request unless CHAINLEDGER_MINING_ENABLED=true.
+Stop it or another ChainLedger deployment before starting Compose because the host ports overlap.
+The Compose project name is chainledger-core and its volumes are separate.
 
-## Submit transfers and check recovery
+The database is CHAINLEDGER_DATA_DIR/core-ledger.sqlite3.
+
+## Transaction format
+
+```json
+{
+  "chain_id": "chainledger-dev-v1",
+  "sender": "alice",
+  "recipient": "bob",
+  "amount": 25,
+  "nonce": 0
+}
+```
+
+POST this object to /transactions. The command-line client reads the next pending
+nonce automatically. Transfers remain pending until a valid block confirms them.
+
+## Checks
 
 ```bash
-python scripts/submit_transaction.py --node http://localhost:8002 --amount 25
-python scripts/check_network.py --recovery node5
+python -m pytest -v
+python -m pytest --run-network -v
+python -m ruff check .
+python -m ruff format --check .
+python -m build
+docker compose config --quiet
 ```
+
+The default suite validates ledger rules, persistence, APIs, and five-replica
+protocol behavior with serialized in-process peer calls. --run-network adds real
+TCP gRPC checks, including five-node replication, fork selection, restart catch-up,
+and continued operation after bootstrap failure.
+
+GitHub Actions runs the Python checks and a separate five-container acceptance
+check with node5 failure/recovery.
+
+## Configuration
+
+| Variable | Default |
+| --- | --- |
+| CHAINLEDGER_NODE_ID | node1 |
+| CHAINLEDGER_CHAIN_ID | chainledger-dev-v1 |
+| CHAINLEDGER_API_PORT | 8000 |
+| CHAINLEDGER_GRPC_BIND | 0.0.0.0:50051 |
+| CHAINLEDGER_ADVERTISED_ADDRESS | localhost:50051 |
+| CHAINLEDGER_BOOTSTRAP_PEERS | [] |
+| CHAINLEDGER_DATA_DIR | data/node1 |
+| CHAINLEDGER_DIFFICULTY | 3 leading zero hex digits |
+| CHAINLEDGER_GENESIS_ALLOCATIONS | {"alice":1000000,"bob":1000000} |
+| CHAINLEDGER_MINING_ENABLED | false locally; true in Compose |
+| CHAINLEDGER_MINING_INTERVAL | 2 seconds |
+| CHAINLEDGER_PEER_INTERVAL | 2 seconds |
+
+All peers must use the same chain ID, difficulty, and initial allocation.
+Use a separate data directory or volume when changing genesis.
+
+## Source
+
+| Directory | Responsibility |
+| --- | --- |
+| src/chainledger/core/ | Strict transactions, block hashes, shared genesis |
+| src/chainledger/ledger/ | Account state, mempool, serialized state changes |
+| src/chainledger/consensus/ | PoW mining and chain validation |
+| src/chainledger/network/ | gRPC, discovery, gossip, synchronization |
+| src/chainledger/storage/ | Atomic SQLite persistence |
+| src/chainledger/api/ | REST submission and inspection |
+| proto/ | Peer message schema |
+| scripts/ | Protocol generation, transaction client, network acceptance check |
+| tests/ | Core ledger and network validation |
+
+See [architecture](docs/architecture.md), [protocol](docs/protocol.md),
+[demonstrations](docs/demos.md), and [testing](docs/testing.md).
