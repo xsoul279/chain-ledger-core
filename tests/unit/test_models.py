@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from chainledger.core.genesis import genesis_block
 from chainledger.core.models import Transaction, transaction_hash
 
 
@@ -32,6 +33,12 @@ def test_transaction_identity_and_round_trip(make_transfer):
     assert Transaction.model_validate_json(transaction.model_dump_json()) == transaction
     assert transaction.txid == make_transfer().txid
     assert transaction.txid != make_transfer(amount=11).txid
+
+
+def test_shared_genesis_is_deterministic_and_network_specific():
+    assert genesis_block("test", 1) == genesis_block("test", 1)
+    assert genesis_block("test", 1) != genesis_block("other-network", 1)
+    assert genesis_block("test", 1).has_valid_transactions_hash()
 
 
 def test_transaction_list_hash_commits_to_order_and_contents(make_transfer):
