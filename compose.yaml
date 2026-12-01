@@ -1,0 +1,74 @@
+name: chainledger-core
+
+x-node: &node
+  build: .
+  restart: unless-stopped
+  networks: [ledger]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
+x-environment: &environment
+  CHAINLEDGER_CHAIN_ID: chainledger-dev-v1
+  CHAINLEDGER_DATA_DIR: /app/data
+  CHAINLEDGER_DIFFICULTY: ${CHAINLEDGER_DIFFICULTY:-3}
+  CHAINLEDGER_MINING_ENABLED: 'true'
+
+services:
+  node1:
+    <<: *node
+    environment:
+      <<: *environment
+      CHAINLEDGER_NODE_ID: node1
+      CHAINLEDGER_ADVERTISED_ADDRESS: node1:50051
+      CHAINLEDGER_BOOTSTRAP_PEERS: '[]'
+    ports: ["127.0.0.1:8001:8000", "127.0.0.1:50051:50051"]
+    volumes: ["node1-data:/app/data"]
+  node2:
+    <<: *node
+    environment:
+      <<: *environment
+      CHAINLEDGER_NODE_ID: node2
+      CHAINLEDGER_ADVERTISED_ADDRESS: node2:50051
+      CHAINLEDGER_BOOTSTRAP_PEERS: '["node1:50051"]'
+    ports: ["127.0.0.1:8002:8000", "127.0.0.1:50052:50051"]
+    volumes: ["node2-data:/app/data"]
+  node3:
+    <<: *node
+    environment:
+      <<: *environment
+      CHAINLEDGER_NODE_ID: node3
+      CHAINLEDGER_ADVERTISED_ADDRESS: node3:50051
+      CHAINLEDGER_BOOTSTRAP_PEERS: '["node1:50051"]'
+    ports: ["127.0.0.1:8003:8000", "127.0.0.1:50053:50051"]
+    volumes: ["node3-data:/app/data"]
+  node4:
+    <<: *node
+    environment:
+      <<: *environment
+      CHAINLEDGER_NODE_ID: node4
+      CHAINLEDGER_ADVERTISED_ADDRESS: node4:50051
+      CHAINLEDGER_BOOTSTRAP_PEERS: '["node1:50051"]'
+    ports: ["127.0.0.1:8004:8000", "127.0.0.1:50054:50051"]
+    volumes: ["node4-data:/app/data"]
+  node5:
+    <<: *node
+    environment:
+      <<: *environment
+      CHAINLEDGER_NODE_ID: node5
+      CHAINLEDGER_ADVERTISED_ADDRESS: node5:50051
+      CHAINLEDGER_BOOTSTRAP_PEERS: '["node1:50051"]'
+    ports: ["127.0.0.1:8005:8000", "127.0.0.1:50055:50051"]
+    volumes: ["node5-data:/app/data"]
+
+networks:
+  ledger:
+    driver: bridge
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:
+  node4-data:
+  node5-data:
