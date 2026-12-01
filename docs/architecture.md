@@ -3,6 +3,72 @@
 Each node owns a REST API, gRPC listener, full chain, derived account state,
 bounded mempool, proof-of-work miner, and SQLite database.
 
+## Network overview
+
+```mermaid
+flowchart LR
+    client([Client / scripts]) -- "REST :8001-8005" --> n1
+    client -.-> n3
+
+    subgraph compose["Docker Compose network: ledger"]
+        n1[node1<br/>bootstrap]
+        n2[node2]
+        n3[node3]
+        n4[node4]
+        n5[node5]
+        n1 <-- gRPC --> n2
+        n1 <-- gRPC --> n3
+        n1 <-- gRPC --> n4
+        n1 <-- gRPC --> n5
+        n2 <-- gRPC --> n3
+        n2 <-- gRPC --> n4
+        n2 <-- gRPC --> n5
+        n3 <-- gRPC --> n4
+        n3 <-- gRPC --> n5
+        n4 <-- gRPC --> n5
+    end
+```
+
+Nodes 2–5 start with node1 as their only bootstrap peer. Peer-list exchange then
+connects every node to every other node, so node1 is no longer required.
+
+## Inside one node
+
+```mermaid
+flowchart TB
+    rest[FastAPI REST API] --> ledger
+    grpc[gRPC PeerService] --> network[NodeNetwork]
+    network --> ledger
+    miner[Miner] --> ledger
+    ledger[LedgerService<br/>single lock for all state changes] --> mempool[Mempool]
+    ledger --> consensus[Chain validation<br/>and selection]
+    ledger --> store[(SQLite)]
+    network --> gossip[Gossip]
+    network --> sync[Synchronizer]
+    network --> peers[PeerRegistry<br/>peers.json]
+    gossip -- SubmitTransaction / SubmitBlock --> others([Other nodes])
+    sync -- Ping / GetBlocks --> others
+```
+
+## Transaction lifecycle
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as node2
+    participant B as Other nodes
+    participant M as Mining node
+    C->>A: POST /transactions
+    A->>A: Check chain ID, nonce, available funds<br/>save to mempool
+    A-->>C: 202 accepted, status pending
+    A->>B: gossip SubmitTransaction
+    B->>B: Same checks, save, relay onward
+    M->>M: Build candidate from mempool<br/>search for proof of work
+    M->>B: gossip SubmitBlock
+    B->>B: Validate block, apply transfers,<br/>commit block + mempool in one SQLite transaction
+    Note over A,B: A node missing the parent block pulls<br/>the history with GetBlocks instead
+```
+
 | Component | Responsibility |
 | --- | --- |
 | LedgerService | Serialize admission, block commits, and chain replacement |

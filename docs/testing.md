@@ -48,3 +48,5 @@ python -m ruff format --check .
 python -m build
 docker compose config --quiet
 ```
+
+Recorded results are in [test-results.md](test-results.md).
