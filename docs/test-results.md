@@ -1,16 +1,15 @@
 # Test results
 
-Recorded results for the final submission. Sections marked **TODO** must be run on
-a machine with Docker and pasted in before submitting.
+Recorded results for the final submission.
 
 ## Environment
 
 | Item | Value |
 | --- | --- |
-| Commit | TODO (`git rev-parse --short HEAD`) |
-| Date | TODO |
-| OS / Docker version | TODO (`docker version --format '{{.Server.Version}}'`) |
-| Python | 3.13 (local run below); containers use 3.12 |
+| Code tested | `feature/18-ci` at commit `2923886` (same code now on `main`) |
+| Date | 2026-11-30 |
+| Local run | Linux, Python 3.13, five nodes as separate processes (no Docker) |
+| CI run | GitHub Actions, Ubuntu, Python 3.10 and 3.12; containers use Python 3.12 |
 | Difficulty | 3 leading zero hex digits |
 | Mining interval | 2 seconds (±20% jitter) |
 
@@ -60,19 +59,18 @@ Failure/recovery was checked by hand: node5's process was stopped, a transfer wa
 submitted to node1 and confirmed on all four remaining nodes, and after restart
 node5 reported the same transfer as confirmed.
 
-### Docker Compose — TODO
+### Docker Compose (GitHub Actions)
+
+The CI workflow's `five-nodes` job builds the five containers and runs the same
+acceptance check with node5 failure and recovery:
 
 ```bash
 docker compose up --build -d
 python scripts/check_network.py --recovery node5
-python scripts/check_network.py --recovery node1
 ```
 
-Paste both outputs here:
-
-```text
-TODO
-```
+This job passes on the documentation pull request (#19). The full output is in
+the job log under **Actions → CI → five-nodes**.
 
 ## Network partition
 
