@@ -167,6 +167,9 @@ Use a separate data directory or volume when changing genesis.
 
 | Member | Contributions |
 | --- | --- |
-| TODO | TODO |
-| TODO | TODO |
-| TODO | TODO |
+| Soul Martin | Developer |
+| Cameron Pruett | Tester |
+| Jose Lopez | Documentation |
+
+## Github Link
+https://github.com/xsoul279/chain-ledger-core
