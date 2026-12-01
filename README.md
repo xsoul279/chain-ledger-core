@@ -46,6 +46,16 @@ docker compose down
 Containers mine automatically. Each has its own persistent volume. Stopping a
 container preserves its data; docker compose down also preserves volumes.
 
+### Reset to a fresh network
+
+```bash
+docker compose down -v          # stop and delete all five ledgers
+docker compose up --build -d    # start again from genesis
+```
+
+Use this after changing the chain ID, difficulty, or genesis allocations, or to
+rerun a demo from height 0.
+
 ## Run a single node
 
 Requires Python 3.10 or later.
@@ -141,9 +151,25 @@ Use a separate data directory or volume when changing genesis.
 | scripts/ | Protocol generation, transaction client, network acceptance check |
 | tests/ | Core ledger and network validation |
 
-See [architecture](docs/architecture.md), [protocol](docs/protocol.md),
-[demonstrations](docs/demos.md), and [testing](docs/testing.md).
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Diagrams, components, replication, consensus, recovery |
+| [Design decisions](docs/design-decisions.md) | Why each technology and algorithm was chosen; CAP trade-off |
+| [Protocol](docs/protocol.md) | Transaction and block format, REST API, peer RPCs |
+| [Demonstrations](docs/demos.md) | Step-by-step demos of each requirement |
+| [Testing](docs/testing.md) | How to run every test and check |
+| [Test results](docs/test-results.md) | Recorded test and acceptance-check output |
+| [Known limitations](docs/limitations.md) | Scope cuts, weaknesses, and how a production system would differ |
+
+## Team
+
+| Member | Contributions |
+| --- | --- |
+| Soul Martin | Developer |
+| Cameron Pruett | Tester |
+| Jose Lopez | Documentation |
 
 ## Github Link
-
 https://github.com/xsoul279/chain-ledger-core
