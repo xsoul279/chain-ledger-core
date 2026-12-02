@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#183f34" />
+    <title>ChainLedger · Network console</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23183f34'/%3E%3Cpath d='M12 13h12v10H12zM17 18h12v10H17z' fill='none' stroke='%23c6edbe' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#overview"
+        ><span class="brand-icon" aria-hidden="true">▱</span>ChainLedger<span
+          class="brand-tag"
+          >NETWORK CONSOLE</span
+        ></a
+      >
+      <nav aria-label="Main navigation">
+        <a href="#overview">Network</a><a href="#transfers">Transfers</a
+        ><a href="#blocks">Blocks</a><a href="#recovery">Recovery</a>
+      </nav>
+      <span class="live-indicator" id="live-state"
+        ><span class="dot"></span>Connecting</span
+      >
+    </header>
+
+    <main>
+      <section class="page-intro" id="overview">
+        <div>
+          <p class="eyebrow">PEER-TO-PEER TRANSACTION LEDGER</p>
+          <h1>A shared ledger, live.</h1>
+          <p class="subtitle">
+            Send a transfer. Follow it across the network. See a node recover.
+          </p>
+        </div>
+        <div class="intro-actions">
+          <span class="updated" id="updated-at">Waiting for nodes</span
+          ><button class="button secondary" id="refresh-button" type="button">
+            ↻ Refresh
+          </button>
+        </div>
+      </section>
+      <div id="connection-error" class="notice error" role="alert" hidden></div>
+      <section class="metrics" aria-label="Network summary">
+        <article class="metric">
+          <span class="metric-label">Nodes reachable</span
+          ><strong id="metric-online">—</strong
+          ><span class="metric-description">Independent ledger copies</span>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Latest block height</span
+          ><strong id="metric-height">—</strong
+          ><span class="metric-description">Highest observed across nodes</span>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Matching latest tips</span
+          ><strong id="metric-tips">—</strong
+          ><span class="metric-description"
+            >Live snapshots can differ briefly</span
+          >
+        </article>
+        <article class="metric">
+          <span class="metric-label">Shared genesis</span
+          ><strong class="text-metric" id="metric-genesis">—</strong
+          ><span class="metric-description">The network's starting block</span>
+        </article>
+      </section>
+
+      <section class="panel network-panel" aria-labelledby="network-title">
+        <div class="section-header">
+          <div>
+            <h2 id="network-title">The peer network</h2>
+            <p>
+              Connections reported by the nodes. Each node validates its own
+              copy.
+            </p>
+          </div>
+          <span class="badge neutral" id="network-label">Loading</span>
+        </div>
+        <div class="network-layout">
+          <div class="network-map">
+            <svg
+              id="network-map"
+              viewBox="0 0 760 300"
+              role="img"
+              aria-label="Live node reachability and reported peer connections"
+            ></svg>
+            <div class="map-legend">
+              <span><i class="legend-line"></i>Reported live peer</span
+              ><span><i class="legend-dot"></i>Reachable</span
+              ><span><i class="legend-dot offline"></i>Unreachable</span>
+            </div>
+          </div>
+          <aside class="network-detail">
+            <p class="eyebrow">INSPECT A NODE</p>
+            <label for="selected-node" class="sr-only">Selected node</label
+            ><select id="selected-node"></select>
+            <div class="detail-line">
+              <span>Mining</span><strong id="selected-mining">—</strong>
+            </div>
+            <div class="detail-line">
+              <span>Pending transfers</span
+              ><strong id="selected-pending">—</strong>
+            </div>
+            <div class="detail-line">
+              <span>Reported live peers</span
+              ><strong id="selected-peers">—</strong>
+            </div>
+            <div class="hash-detail">
+              <span>Tip hash</span
+              ><code id="selected-tip">Waiting for data</code>
+            </div>
+            <div class="node-actions">
+              <button
+                class="button secondary small"
+                id="mine-button"
+                type="button"
+              >
+                Mine one block</button
+              ><button
+                class="button secondary small"
+                id="sync-button"
+                type="button"
+              >
+                Sync now
+              </button>
+            </div>
+            <p class="action-feedback" id="node-feedback" role="status"></p>
+          </aside>
+        </div>
+        <div class="node-cards" id="node-cards"></div>
+      </section>
+
+      <section class="transfer-grid" id="transfers" aria-label="Transfers">
+        <article class="panel">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">01 / SEND</p>
+              <h2>Make a transfer</h2>
+              <p>
+                Simulated accounts. The node supplies the next account nonce.
+              </p>
+            </div>
+          </div>
+          <form id="transfer-form">
+            <label for="transfer-node">Submit to node</label
+            ><select id="transfer-node" required></select>
+            <div class="form-row">
+              <div>
+                <label for="sender">From</label
+                ><input
+                  id="sender"
+                  value="alice"
+                  required
+                  pattern="[a-z0-9_-]{1,64}"
+                  maxlength="64"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label for="recipient">To</label
+                ><input
+                  id="recipient"
+                  value="bob"
+                  required
+                  pattern="[a-z0-9_-]{1,64}"
+                  maxlength="64"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="balance-strip">
+              <span>Available to send</span
+              ><strong id="sender-balance">—</strong>
+            </div>
+            <label for="amount">Amount in whole units</label>
+            <div class="amount-field">
+              <input
+                id="amount"
+                type="number"
+                value="25"
+                min="1"
+                max="9007199254740991"
+                step="1"
+                required
+              /><span>UNITS</span>
+            </div>
+            <button class="button primary full" id="send-button" type="submit">
+              Send transfer <span aria-hidden="true">↗︎</span>
+            </button>
+            <p class="action-feedback" id="transfer-feedback" role="status"></p>
+          </form>
+        </article>
+        <article class="panel confirmation-panel">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">02 / FOLLOW</p>
+              <h2>Watch it reach the network</h2>
+              <p>Compare the same transaction on every node.</p>
+            </div>
+          </div>
+          <form id="track-form" class="track-form">
+            <label for="track-txid" class="sr-only">Transaction ID</label
+            ><input
+              id="track-txid"
+              placeholder="Transaction ID appears after sending"
+              pattern="[a-fA-F0-9]{64}"
+              maxlength="64"
+              required
+              autocomplete="off"
+            /><button class="button secondary" type="submit">Track</button>
+          </form>
+          <div id="tracking-empty" class="empty-state">
+            <span class="empty-icon" aria-hidden="true">↗︎</span>
+            <h3>Your next transfer starts here.</h3>
+            <p>
+              Send a transfer or paste a transaction ID to see its confirmation
+              on each node.
+            </p>
+          </div>
+          <div id="tracking-result" hidden>
+            <div class="transaction-summary">
+              <span class="badge neutral" id="transaction-state">Checking</span
+              ><button id="copy-txid" class="text-button" type="button">
+                Copy transaction ID
+              </button>
+            </div>
+            <p id="transaction-description" class="transaction-description"></p>
+            <div class="table-scroll">
+              <table class="confirmation-table">
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>State</th>
+                    <th>Block</th>
+                    <th>Block hash</th>
+                  </tr>
+                </thead>
+                <tbody id="confirmation-rows"></tbody>
+              </table>
+            </div>
+            <p class="helper" id="confirmation-note">
+              Waiting for node responses.
+            </p>
+          </div>
+          <p class="action-feedback" id="track-feedback" role="status"></p>
+        </article>
+      </section>
+
+      <section class="panel" id="blocks" aria-labelledby="blocks-title">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">03 / EXPLORE</p>
+            <h2 id="blocks-title">A chain you can inspect</h2>
+            <p id="blocks-caption">
+              Recent blocks from the selected node. Empty blocks are part of
+              mining.
+            </p>
+          </div>
+          <button
+            class="button secondary small"
+            id="genesis-button"
+            type="button"
+          >
+            View genesis
+          </button>
+        </div>
+        <div id="block-strip" class="block-strip">
+          <p class="helper">Loading blocks…</p>
+        </div>
+        <div class="explorer-footer">
+          <span>Every block references the previous block's hash.</span
+          ><span>SHA-256 · Proof of work · TCP / gRPC</span>
+        </div>
+      </section>
+
+      <section
+        class="panel recovery-panel"
+        id="recovery"
+        aria-labelledby="recovery-title"
+      >
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">04 / RECOVER</p>
+            <h2 id="recovery-title">One node stops. The ledger continues.</h2>
+            <p>
+              Stop a node, send a transfer through another, then restart it and
+              compare confirmations.
+            </p>
+          </div>
+          <span class="badge neutral" id="controls-label"
+            >Checking controls</span
+          >
+        </div>
+        <div class="recovery-layout">
+          <div class="recovery-steps">
+            <div>
+              <span class="step-number">1</span>
+              <p>
+                <strong>Take one node offline</strong
+                ><span>Its saved ledger stays on disk.</span>
+              </p>
+            </div>
+            <div>
+              <span class="step-number">2</span>
+              <p>
+                <strong>Send a new transfer</strong
+                ><span>Choose another node in the transfer form.</span>
+              </p>
+            </div>
+            <div>
+              <span class="step-number">3</span>
+              <p>
+                <strong>Restart and watch it catch up</strong
+                ><span>Track that transfer across all nodes.</span>
+              </p>
+            </div>
+          </div>
+          <div class="recovery-controls">
+            <label for="recovery-node">Demo node</label
+            ><select id="recovery-node"></select>
+            <div class="power-actions">
+              <button
+                class="button danger"
+                id="stop-button"
+                type="button"
+                disabled
+              >
+                Stop node</button
+              ><button
+                class="button primary"
+                id="start-button"
+                type="button"
+                disabled
+              >
+                Restart node
+              </button>
+            </div>
+            <p class="helper" id="controls-help"></p>
+            <p class="action-feedback" id="power-feedback" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>ChainLedger / Distributed systems in action</span
+        ><span id="footer-mode">Live data from your running nodes</span>
+      </footer>
+    </main>
+
+    <dialog id="block-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">BLOCK DETAILS</p>
+          <h2 id="block-title">Block</h2>
+        </div>
+        <button
+          class="icon-button"
+          id="close-dialog"
+          type="button"
+          aria-label="Close block details"
+        >
+          ×
+        </button>
+      </div>
+      <div id="block-details"></div>
+    </dialog>
+    <noscript
+      ><p class="notice error">
+        Enable JavaScript to use the network console.
+      </p></noscript
+    >
+  </body>
+</html>

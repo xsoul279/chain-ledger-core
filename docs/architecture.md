@@ -1,5 +1,18 @@
 # Architecture
 
+## Browser console
+
+Each node serves the same HTML, CSS, and JavaScript dashboard. Same-origin
+dashboard routes query a fixed configured set of node REST addresses, relay
+transfers, and request mining or synchronization. The browser polls every three
+seconds and compares a tracked transfer's inclusion block across nodes. The
+diagram shows peer connections reported by reachable nodes.
+
+The optional local console runs independently on port 8080 and can start or stop
+the five Compose services. It binds to loopback and has no role in consensus,
+mining, gossip, or recovery. Closing it does not stop the peer network. Node
+containers have no access to the Docker socket or power-control commands.
+
 Each node owns a REST API, gRPC listener, full chain, derived account state,
 bounded mempool, proof-of-work miner, and SQLite database.
 

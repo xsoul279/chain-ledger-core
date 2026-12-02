@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
+from chainledger.api.dashboard import attach_dashboard
 from chainledger.config import Settings
 from chainledger.consensus.miner import Miner
 from chainledger.core.genesis import genesis_block
@@ -91,7 +92,7 @@ def create_app(settings: Settings | None = None, *, start_grpc: bool = True) -> 
             content={"detail": str(error)},
         )
 
-    @app.get("/")
+    @app.get("/info")
     def index():
         return {"name": "ChainLedger", "node_id": settings.node_id, "api_docs": "/docs"}
 
@@ -182,4 +183,9 @@ def create_app(settings: Settings | None = None, *, start_grpc: bool = True) -> 
         await app.state.network.synchronize()
         return {"height": app.state.ledger.tip.header.height}
 
+    attach_dashboard(
+        app,
+        settings.dashboard_nodes or {settings.node_id: f"http://127.0.0.1:{settings.api_port}"},
+        node_id=settings.node_id,
+    )
     return app

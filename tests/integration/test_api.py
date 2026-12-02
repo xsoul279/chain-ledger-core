@@ -13,7 +13,7 @@ def settings_at(path):
 
 def test_api_reads(tmp_path):
     with TestClient(create_app(settings_at(tmp_path), start_grpc=False)) as client:
-        assert client.get("/").json()["api_docs"] == "/docs"
+        assert client.get("/info").json()["api_docs"] == "/docs"
         assert client.get("/health").json()["status"] == "ok"
         assert client.get("/status").json()["height"] == 0
         assert client.get("/blocks").json()[0]["header"]["height"] == 0

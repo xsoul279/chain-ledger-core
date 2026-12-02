@@ -8,6 +8,7 @@ python -m pytest -v
 
 | Suite | Coverage |
 | --- | --- |
+| tests/integration/test_dashboard.py | Dashboard assets, real transfer admission and confirmation, offline nodes, origin checks, restricted local controls |
 | tests/unit/test_hashing.py | Canonical JSON and SHA-256 |
 | tests/unit/test_models.py | Strict transfer input, transaction identity, genesis, proof of work |
 | tests/unit/test_state.py | Confirmed balance and nonce transitions |

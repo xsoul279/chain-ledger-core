@@ -1,5 +1,34 @@
 # Core demonstrations
 
+## Browser presentation
+
+Before presenting, install the project with `python -m pip install -e .`, then
+run `python scripts/run_dashboard.py --start-network`. Open
+http://localhost:8080 and keep the terminal running. Wait for five reachable
+nodes and matching genesis hashes. Mining can cause brief differences in tip
+heights or hashes.
+
+1. Show the peer diagram and each node's independently reported height and tip.
+   Lines represent reported live peers, not a measurement of individual packets.
+2. In Make a transfer, submit 25 units from alice to bob through node2. The nonce
+   is supplied automatically. The transaction ID appears in the tracking field.
+3. Wait for Confirmed on every node. Show that all five rows report the same
+   inclusion height and block hash. Latest tips can keep advancing afterward.
+4. Click a block or View genesis to inspect its hash, parent hash, and nonce.
+5. In Recovery, choose node5 and click Stop node. Wait for it to become
+   unreachable. The other four nodes remain available.
+6. Send another transfer through node2. Show confirmation on the remaining four
+   nodes while node5 is unavailable.
+7. Click Restart node. Wait for node5 to become reachable and report the same
+   inclusion block for the transfer created during its outage.
+
+The interfaces served directly by node1 through node5 provide the same transfer
+and inspection tools. Docker stop/start controls are available only in the local
+console on port 8080, which remains independent of the node being stopped.
+Stopping the console does not stop the containers or delete their data.
+
+## Automated acceptance check
+
 Start five nodes:
 
 ```bash

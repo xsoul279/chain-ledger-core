@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     grpc_bind: str = "0.0.0.0:50051"
     advertised_address: str = "localhost:50051"
     bootstrap_peers: list[str] = Field(default_factory=list)
+    dashboard_nodes: dict[str, str] = Field(default_factory=dict)
     data_dir: Path = Path("data/node1")
     difficulty: int = Field(default=3, ge=1, le=8)
     genesis_allocations: dict[AccountName, Balance] = Field(

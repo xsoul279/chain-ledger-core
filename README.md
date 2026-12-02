@@ -46,6 +46,40 @@ docker compose down
 Containers mine automatically. Each has its own persistent volume. Stopping a
 container preserves its data; docker compose down also preserves volumes.
 
+### Browser dashboard
+
+Open http://localhost:8001 after starting the containers. Every node serves the
+dashboard. It shows live node reachability, reported peer connections, block
+heights, tip hashes, and genesis agreement. Use the transfer form to send funds;
+the dashboard obtains the next pending nonce and tracks the transaction on all
+five nodes. Click a block to inspect its hashes, mining nonce, and transfers.
+The dashboard also provides Mine one block and Sync now buttons.
+
+For a presentation with stop/start buttons, install the project in your Python
+environment and launch the local demo console from this folder:
+
+```bash
+python -m pip install -e .
+python scripts/run_dashboard.py --start-network
+```
+
+Open http://localhost:8080 and leave that terminal running. The startup command
+builds and starts the five containers. During the demo, send transfers and stop
+or restart nodes using the browser. The console stays available when any node is
+stopped. Starting a stopped node preserves its ledger and lets normal peer
+synchronization recover missing blocks.
+
+If the containers are already running, omit --start-network. Docker Desktop must
+be running for node power controls. The local console binds only to 127.0.0.1;
+--no-controls disables its Docker buttons. It runs Docker Compose from this
+repository and permits only start/stop actions on node1 through node5. Node
+containers do not receive access to the Docker socket.
+
+The node's JSON identity response is now at /info. The existing ledger APIs and
+/docs remain available. For nodes running outside Compose, set
+CHAINLEDGER_DASHBOARD_NODES to a JSON object mapping node names to REST base URLs;
+without it, the dashboard shows the current node only.
+
 ### Reset to a fresh network
 
 ```bash
@@ -147,6 +181,7 @@ Use a separate data directory or volume when changing genesis.
 | src/chainledger/network/ | gRPC, discovery, gossip, synchronization |
 | src/chainledger/storage/ | Atomic SQLite persistence |
 | src/chainledger/api/ | REST submission and inspection |
+| src/chainledger/web/ | Browser dashboard, transfer tracking, block inspection |
 | proto/ | Peer message schema |
 | scripts/ | Protocol generation, transaction client, network acceptance check |
 | tests/ | Core ledger and network validation |

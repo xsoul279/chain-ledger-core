@@ -42,7 +42,8 @@ A strictly longer fully valid chain wins. Ties preserve the current tip.
 
 | Method / route | Result |
 | --- | --- |
-| GET / | Node identity and API documentation link |
+| GET / | HTML network dashboard |
+| GET /info | Node identity and API documentation link |
 | GET /health | Process health |
 | GET /status | Tip, genesis, difficulty, supply, pending count, active peers |
 | GET /blocks?offset=0&limit=100 | Selected-chain blocks |
@@ -58,6 +59,16 @@ A strictly longer fully valid chain wins. Ties preserve the current tip.
 Successful admissions return 202. Repeated valid transfers are idempotent.
 Wrong network IDs return 400. Nonce, balance, and pool conflicts return 409.
 Malformed input returns 422; missing records return 404.
+
+The dashboard uses same-origin `/dashboard/` routes to inspect configured nodes
+and relay transfers, mining, and sync requests. It does not change ledger or
+consensus rules. Mutations require a custom dashboard header and reject foreign
+browser origins. Transactions obtain the target node's chain ID and pending
+account nonce immediately before submission; normal validation can still reject
+a concurrent conflicting spend.
+
+The separate loopback demo console adds restricted Docker Compose start/stop
+controls. Node-served dashboards have no Docker access or power controls.
 
 ## Peer communication
 

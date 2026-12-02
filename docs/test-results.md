@@ -2,11 +2,32 @@
 
 Recorded results for the final submission.
 
+## Browser dashboard validation — 2026-12-01
+
+The dashboard update was tested with Python 3.12 on Linux:
+
+- `python -m pytest --run-network -q`: 72 passed, including eight dashboard tests.
+- Python lint and formatting checks passed. JavaScript syntax validation passed.
+- Source and wheel builds included all three browser assets.
+- A Chromium browser check exercised five separate node processes over real
+  HTTP and gRPC: transfer submission, matching inclusion hashes, one node
+  stopping, another transfer confirming on four nodes, restart catch-up, manual
+  mining, synchronization, genesis inspection, and a mobile viewport.
+- The browser recorded no JavaScript errors and no horizontal page overflow at
+  a 390-pixel viewport width.
+
+The browser recovery check used a native-process control adapter. Docker was not
+available in this environment; Docker command dispatch was tested separately
+with a subprocess stub. A fresh five-container dashboard check remains a local
+pre-presentation check.
+
+The results below describe the original core baseline.
+
 ## Environment
 
 | Item | Value |
 | --- | --- |
-| Code tested | `feature/18-ci` at commit `2923886` (same code now on `main`) |
+| Code tested | Original core baseline at commit `2923886` |
 | Date | 2026-11-30 |
 | Local run | Linux, Python 3.13, five nodes as separate processes (no Docker) |
 | CI run | GitHub Actions, Ubuntu, Python 3.10 and 3.12; containers use Python 3.12 |

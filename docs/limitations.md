@@ -39,6 +39,10 @@ every block and history is fully replayed and checked before it is accepted.
 
 ## Operations
 
-- There is no web UI; inspection is through the REST API, `/docs`, and scripts.
+- The browser dashboard polls node APIs; its peer diagram shows reported
+  connections, not packet-level traffic. Live tip snapshots are not atomic
+  across nodes. Transaction tracking compares inclusion blocks instead.
+- Container stop/start buttons require the separate local demo console and a
+  running Docker installation. They are not exposed by node containers.
 - There is no metrics endpoint beyond `/status`.
 - Changing genesis settings requires wiping data (`docker compose down -v`).
